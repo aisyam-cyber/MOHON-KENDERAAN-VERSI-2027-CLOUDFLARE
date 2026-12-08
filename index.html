@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>e-Kenderaan | Hospital Kemaman</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f3f6f4; }
+    .grab-green { background-color: #00B14F; }
+    .grab-green-dark { background-color: #009140; }
+    .vehicle-card input:checked + div {
+      border-color: #00B14F;
+      background-color: #ecfdf5;
+      box-shadow: 0 4px 12px rgba(0, 177, 79, 0.15);
+    }
+    .chip-active {
+      background-color: #00B14F !important;
+      color: white !important;
+      border-color: #00B14F !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- Header Gaya Grab -->
+  <header class="grab-green text-white pt-6 pb-16 px-4 rounded-b-[2rem] shadow-md">
+    <div class="max-w-xl mx-auto flex items-center justify-between">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-green-100 font-semibold">Unit Pengurusan Kenderaan</p>
+        <h1 class="text-2xl font-bold mt-0.5 flex items-center gap-2">
+          <i class="fa-solid fa-car-side"></i> e-Kenderaan HKM
+        </h1>
+        <p class="text-sm text-green-50 mt-1">Hospital Kemaman • Tempahan Rasmi</p>
+      </div>
+      <div class="bg-white/20 backdrop-blur-sm p-3 rounded-2xl">
+        <i class="fa-solid fa-hospital text-2xl"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Kad Borang Utama -->
+  <main class="max-w-xl mx-auto px-4 -mt-10">
+    <form id="bookingForm" class="space-y-5">
+
+      <!-- Kad 1: Destinasi & Jadual (Gaya Grab Route) -->
+      <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full grab-green inline-block"></span> Maklumat Perjalanan
+        </h2>
+
+        <div class="space-y-4">
+          <!-- Lokasi -->
+          <div class="relative">
+            <label class="block text-xs font-semibold text-gray-500 mb-1">LOKASI / DESTINASI TUJU</label>
+            <div class="flex items-center border border-gray-200 rounded-xl px-3 py-2.5 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100">
+              <i class="fa-solid fa-location-dot text-red-500 mr-3 text-lg"></i>
+              <input type="text" id="destinasi" required placeholder="Contoh: Hospital Dungun / IP JKNT"
+                class="w-full outline-none text-gray-800 text-sm font-medium bg-transparent">
+            </div>
+          </div>
+
+          <!-- Tarikh & Masa Pergi -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">TARIKH PERGI</label>
+              <input type="date" id="tarikhPergi" required
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">MASA PERGI</label>
+              <input type="time" id="masaPergi" required
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+          </div>
+
+          <!-- Tarikh & Masa Balik -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">TARIKH BALIK</label>
+              <input type="date" id="tarikhBalik" required
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">MASA BALIK</label>
+              <input type="time" id="masaBalik" required
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+          </div>
+
+          <!-- Kategori Tujuan Pantas (Supaya Warna Automatik Sheet Tepat) -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1.5">TUJUAN PERJALANAN (PILIH PANTAS ATAU TAIP)</label>
+            <div class="flex flex-wrap gap-2 mb-2">
+              <button type="button" onclick="pilihTujuan(this, 'SURAT DAN URUSAN PEJABAT')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Urusan Pejabat</button>
+              <button type="button" onclick="pilihTujuan(this, 'KOMUNITI VISIT')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Komuniti Visit</button>
+              <button type="button" onclick="pilihTujuan(this, 'MOBILE PROGRAM DERMA DARAH')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Program Derma Darah</button>
+            </div>
+            <input type="text" id="tujuan" required placeholder="Nyatakan tujuan rasmi perjalanan..."
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+          </div>
+        </div>
+      </div>
+
+      <!-- Kad 2: Pilih Kenderaan (Gaya Grab Ride Selector) -->
+      <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full grab-green inline-block"></span> Pilih Kenderaan
+          </h2>
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-gray-500">PENUMPANG:</label>
+            <input type="number" id="penumpang" min="0" max="44" value="1" required
+              class="w-16 border border-gray-200 rounded-lg px-2 py-1 text-center text-sm font-bold text-gray-800 focus:border-green-500 outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="vehicle-card cursor-pointer">
+            <input type="radio" name="jenisKenderaan" value="KERETA SEDAN" class="hidden" checked>
+            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+              <i class="fa-solid fa-car text-2xl text-green-600"></i>
+              <div>
+                <p class="text-sm font-bold text-gray-800">Kereta Sedan</p>
+                <p class="text-xs text-gray-500">1 – 4 orang</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="vehicle-card cursor-pointer">
+            <input type="radio" name="jenisKenderaan" value="MPV" class="hidden">
+            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+              <i class="fa-solid fa-van-shuttle text-2xl text-blue-600"></i>
+              <div>
+                <p class="text-sm font-bold text-gray-800">MPV / 4x4</p>
+                <p class="text-xs text-gray-500">4 – 6 orang</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="vehicle-card cursor-pointer">
+            <input type="radio" name="jenisKenderaan" value="VAN" class="hidden">
+            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+              <i class="fa-solid fa-truck-medical text-2xl text-orange-500"></i>
+              <div>
+                <p class="text-sm font-bold text-gray-800">Van</p>
+                <p class="text-xs text-gray-500">7 – 12 orang</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="vehicle-card cursor-pointer">
+            <input type="radio" name="jenisKenderaan" value="BAS" class="hidden">
+            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+              <i class="fa-solid fa-bus text-2xl text-purple-600"></i>
+              <div>
+                <p class="text-sm font-bold text-gray-800">Bas</p>
+                <p class="text-xs text-gray-500">> 10 orang</p>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Kad 3: Maklumat Pemohon -->
+      <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide mb-4 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full grab-green inline-block"></span> Maklumat Pemohon
+        </h2>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">NAMA PENUH PEMOHON</label>
+            <input type="text" id="nama" required placeholder="Nama penuh seperti dalam IC"
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">JAWATAN & GRED</label>
+              <input type="text" id="jawatan" required placeholder="Contoh: PPP U5"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">JABATAN / UNIT</label>
+              <input type="text" id="jabatan" required placeholder="Contoh: Patologi"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">NO. TEL / WHATSAPP</label>
+              <input type="tel" id="telefon" required placeholder="0123456789"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 mb-1">ALAMAT EMEL</label>
+              <input type="email" id="email" required placeholder="nama@moh.gov.my"
+                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Butang Hantar -->
+      <button type="submit" id="submitBtn"
+        class="w-full grab-green hover:bg-green-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-green-200 transition flex items-center justify-center gap-2 text-base">
+        <i class="fa-solid fa-paper-plane"></i> Hantar Permohonan Kenderaan
+      </button>
+
+    </form>
+  </main>
+
+  <!-- Modal Resit Berjaya -->
+  <div id="successModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-800">Tempahan Diterima!</h3>
+      <p class="text-sm text-gray-500 mt-1">Permohonan anda telah direkodkan dalam jadual rasmi Hospital Kemaman.</p>
+      
+      <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-4 my-5">
+        <p class="text-xs text-gray-500 uppercase font-semibold">Nombor Siri Tempahan</p>
+        <p id="resitSiri" class="text-2xl font-extrabold text-green-600 tracking-wider mt-1">SIRI-0001/01/27</p>
+      </div>
+
+      <button onclick="tutupModal()" class="w-full grab-green text-white font-bold py-3 rounded-xl hover:bg-green-700 transition">
+        Buat Tempahan Baharu
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // === TUKAR URL INI DENGAN WEB APP URL GOOGLE APPS SCRIPT ANDA ===
+    const SCRIPT_URL = "https://script.google.com/a/macros/moh.gov.my/s/AKfycbzDUIl5sM3rcLyTrEX0NZ8-ZTA3UFEGUfWLWTYvUjq2UY6Kto7F-iT7RfsHzWxLkygQQw/exec";
+
+    function pilihTujuan(btn, teks) {
+      document.querySelectorAll('.tujuan-chip').forEach(el => el.classList.remove('chip-active'));
+      btn.classList.add('chip-active');
+      document.getElementById('tujuan').value = teks;
+    }
+
+    // Auto-samakan Tarikh Balik apabila Tarikh Pergi dipilih
+    document.getElementById('tarikhPergi').addEventListener('change', function() {
+      const balik = document.getElementById('tarikhBalik');
+      if (!balik.value) balik.value = this.value;
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const originalText = btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghantar Permohonan...';
+
+      const payload = {
+        nama: document.getElementById('nama').value.trim(),
+        jawatan: document.getElementById('jawatan').value.trim(),
+        telefon: document.getElementById('telefon').value.trim(),
+        jabatan: document.getElementById('jabatan').value.trim(),
+        tarikhPergi: document.getElementById('tarikhPergi').value,
+        masaPergi: document.getElementById('masaPergi').value,
+        tarikhBalik: document.getElementById('tarikhBalik').value,
+        masaBalik: document.getElementById('masaBalik').value,
+        tujuan: document.getElementById('tujuan').value.trim(),
+        destinasi: document.getElementById('destinasi').value.trim(),
+        penumpang: document.getElementById('penumpang').value,
+        jenisKenderaan: document.querySelector('input[name="jenisKenderaan"]:checked').value,
+        email: document.getElementById('email').value.trim()
+      };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status === "success") {
+          document.getElementById('resitSiri').textContent = result.noSiri;
+          document.getElementById('successModal').classList.remove('hidden');
+          document.getElementById('successModal').classList.add('flex');
+          document.getElementById('bookingForm').reset();
+          document.querySelectorAll('.tujuan-chip').forEach(el => el.classList.remove('chip-active'));
+        } else {
+          alert("Ralat: " + result.message);
+        }
+      } catch (err) {
+        alert("Gagal menyambung ke pelayan Google Sheet. Sila semak URL Web App anda.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    });
+
+    function tutupModal() {
+      document.getElementById('successModal').classList.add('hidden');
+      document.getElementById('successModal').classList.remove('flex');
+    }
+  </script>
+</body>
+</html>
