@@ -9,233 +9,346 @@
   <style>
     body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background-color: #f3f6f4; }
     .grab-green { background-color: #00B14F; }
-    .grab-green-dark { background-color: #009140; }
+    .nav-active { background-color: #ecfdf5; color: #00B14F; font-weight: 700; border-right: 4px solid #00B14F; }
+    .mobile-nav-active { color: #00B14F !important; font-weight: 700; }
     .vehicle-card input:checked + div {
-      border-color: #00B14F;
-      background-color: #ecfdf5;
+      border-color: #00B14F; background-color: #ecfdf5;
       box-shadow: 0 4px 12px rgba(0, 177, 79, 0.15);
     }
-    .chip-active {
-      background-color: #00B14F !important;
-      color: white !important;
-      border-color: #00B14F !important;
-    }
+    .chip-active { background-color: #00B14F !important; color: white !important; border-color: #00B14F !important; }
   </style>
 </head>
-<body class="min-h-screen pb-12">
+<body class="min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
 
-  <!-- Header Gaya Grab -->
-  <header class="grab-green text-white pt-6 pb-16 px-4 rounded-b-[2rem] shadow-md">
-    <div class="max-w-xl mx-auto flex items-center justify-between">
-      <div>
-        <p class="text-xs uppercase tracking-widest text-green-100 font-semibold">Unit Pengurusan Kenderaan</p>
-        <h1 class="text-2xl font-bold mt-0.5 flex items-center gap-2">
-          <i class="fa-solid fa-car-side"></i> e-Kenderaan HKM
-        </h1>
-        <p class="text-sm text-green-50 mt-1">Hospital Kemaman • Tempahan Rasmi</p>
-      </div>
-      <div class="bg-white/20 backdrop-blur-sm p-3 rounded-2xl">
-        <i class="fa-solid fa-hospital text-2xl"></i>
+  <!-- SIDEBAR KIRI (KOMPUTER / TABLET) -->
+  <aside class="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 min-h-screen fixed left-0 top-0 bottom-0 z-30">
+    <div class="grab-green text-white p-6">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2.5 rounded-xl">
+          <i class="fa-solid fa-car-side text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">e-Kenderaan</h1>
+          <p class="text-xs text-green-100">Hospital Kemaman</p>
+        </div>
       </div>
     </div>
+
+    <nav class="flex-1 py-4 space-y-1">
+      <button onclick="switchTab('tempah')" id="side-tempah" class="nav-active w-full flex items-center gap-3 px-6 py-3.5 text-sm text-gray-600 hover:bg-gray-50 transition">
+        <i class="fa-solid fa-plus-circle w-5 text-center text-base"></i> Tempah Kenderaan
+      </button>
+      <button onclick="switchTab('semak')" id="side-semak" class="w-full flex items-center gap-3 px-6 py-3.5 text-sm text-gray-600 hover:bg-gray-50 transition">
+        <i class="fa-solid fa-magnifying-glass-location w-5 text-center text-base"></i> Semak Status
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-gray-100 text-xs text-gray-400 text-center">
+      Unit Pengurusan Kenderaan<br>Hospital Kemaman • 2027
+    </div>
+  </aside>
+
+  <!-- HEADER TELEFON BIMBIT -->
+  <header class="md:hidden grab-green text-white px-5 py-4 flex items-center justify-between shadow-sm sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <i class="fa-solid fa-car-side text-xl"></i>
+      <div>
+        <h1 class="font-bold text-base leading-none">e-Kenderaan HKM</h1>
+        <p class="text-[11px] text-green-100 mt-0.5">Hospital Kemaman</p>
+      </div>
+    </div>
+    <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-semibold">2027</span>
   </header>
 
-  <!-- Kad Borang Utama -->
-  <main class="max-w-xl mx-auto px-4 -mt-10">
-    <form id="bookingForm" class="space-y-5">
+  <!-- KANDUNGAN UTAMA -->
+  <main class="flex-1 md:ml-64 p-4 md:p-8 max-w-4xl mx-auto w-full">
 
-      <!-- Kad 1: Destinasi & Jadual (Gaya Grab Route) -->
-      <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
-        <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide mb-4 flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full grab-green inline-block"></span> Maklumat Perjalanan
-        </h2>
+    <!-- ===================================== -->
+    <!-- PAPARAN 1: TEMPAH KENDERAAN           -->
+    <!-- ===================================== -->
+    <section id="view-tempah" class="max-w-2xl mx-auto">
+      <div class="mb-5">
+        <h2 class="text-xl md:text-2xl font-bold text-gray-800">Permohonan Kenderaan Rasmi</h2>
+        <p class="text-sm text-gray-500">Isi maklumat perjalanan anda seperti menempah Grab.</p>
+      </div>
 
-        <div class="space-y-4">
-          <!-- Lokasi -->
-          <div class="relative">
-            <label class="block text-xs font-semibold text-gray-500 mb-1">LOKASI / DESTINASI TUJU</label>
-            <div class="flex items-center border border-gray-200 rounded-xl px-3 py-2.5 focus-within:border-green-500 focus-within:ring-2 focus-within:ring-green-100">
+      <form id="bookingForm" class="space-y-5">
+        <!-- Kad Destinasi & Jadual -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 space-y-4">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full grab-green"></span> Maklumat Perjalanan
+          </h3>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">LOKASI / DESTINASI TUJU</label>
+            <div class="flex items-center border border-gray-200 rounded-xl px-3 py-2.5 focus-within:border-green-500">
               <i class="fa-solid fa-location-dot text-red-500 mr-3 text-lg"></i>
               <input type="text" id="destinasi" required placeholder="Contoh: Hospital Dungun / IP JKNT"
                 class="w-full outline-none text-gray-800 text-sm font-medium bg-transparent">
             </div>
           </div>
 
-          <!-- Tarikh & Masa Pergi -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">TARIKH PERGI</label>
-              <input type="date" id="tarikhPergi" required
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">TARIKH PERGI</label>
+              <input type="date" id="tarikhPergi" required class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">MASA PERGI</label>
-              <input type="time" id="masaPergi" required
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">MASA PERGI</label>
+              <input type="time" id="masaPergi" required class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
           </div>
 
-          <!-- Tarikh & Masa Balik -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">TARIKH BALIK</label>
-              <input type="date" id="tarikhBalik" required
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">TARIKH BALIK</label>
+              <input type="date" id="tarikhBalik" required class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">MASA BALIK</label>
-              <input type="time" id="masaBalik" required
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">MASA BALIK</label>
+              <input type="time" id="masaBalik" required class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
           </div>
 
-          <!-- Kategori Tujuan Pantas (Supaya Warna Automatik Sheet Tepat) -->
           <div>
-            <label class="block text-xs font-semibold text-gray-500 mb-1.5">TUJUAN PERJALANAN (PILIH PANTAS ATAU TAIP)</label>
+            <label class="block text-xs font-semibold text-gray-600 mb-1.5">TUJUAN PERJALANAN</label>
             <div class="flex flex-wrap gap-2 mb-2">
-              <button type="button" onclick="pilihTujuan(this, 'SURAT DAN URUSAN PEJABAT')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Urusan Pejabat</button>
-              <button type="button" onclick="pilihTujuan(this, 'KOMUNITI VISIT')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Komuniti Visit</button>
-              <button type="button" onclick="pilihTujuan(this, 'MOBILE PROGRAM DERMA DARAH')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Program Derma Darah</button>
+              <button type="button" onclick="pilihTujuan(this, 'SURAT DAN URUSAN PEJABAT')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50">Urusan Pejabat</button>
+              <button type="button" onclick="pilihTujuan(this, 'KOMUNITI VISIT')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50">Komuniti Visit</button>
+              <button type="button" onclick="pilihTujuan(this, 'MOBILE PROGRAM DERMA DARAH')" class="tujuan-chip text-xs px-3 py-1.5 rounded-full border border-gray-200 text-gray-600 hover:bg-gray-50">Program Derma Darah</button>
             </div>
             <input type="text" id="tujuan" required placeholder="Nyatakan tujuan rasmi perjalanan..."
-              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
-          </div>
-        </div>
-      </div>
-
-      <!-- Kad 2: Pilih Kenderaan (Gaya Grab Ride Selector) -->
-      <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
-        <div class="flex justify-between items-center mb-3">
-          <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full grab-green inline-block"></span> Pilih Kenderaan
-          </h2>
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-semibold text-gray-500">PENUMPANG:</label>
-            <input type="number" id="penumpang" min="0" max="44" value="1" required
-              class="w-16 border border-gray-200 rounded-lg px-2 py-1 text-center text-sm font-bold text-gray-800 focus:border-green-500 outline-none">
+              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <label class="vehicle-card cursor-pointer">
-            <input type="radio" name="jenisKenderaan" value="KERETA SEDAN" class="hidden" checked>
-            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
-              <i class="fa-solid fa-car text-2xl text-green-600"></i>
-              <div>
-                <p class="text-sm font-bold text-gray-800">Kereta Sedan</p>
-                <p class="text-xs text-gray-500">1 – 4 orang</p>
-              </div>
+        <!-- Kad Pilih Kenderaan -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full grab-green"></span> Pilih Kenderaan
+            </h3>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-gray-500">PENUMPANG:</label>
+              <input type="number" id="penumpang" min="0" max="44" value="1" required
+                class="w-16 border border-gray-200 rounded-lg px-2 py-1 text-center text-sm font-bold focus:border-green-500 outline-none">
             </div>
-          </label>
+          </div>
 
-          <label class="vehicle-card cursor-pointer">
-            <input type="radio" name="jenisKenderaan" value="MPV" class="hidden">
-            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
-              <i class="fa-solid fa-van-shuttle text-2xl text-blue-600"></i>
-              <div>
-                <p class="text-sm font-bold text-gray-800">MPV / 4x4</p>
-                <p class="text-xs text-gray-500">4 – 6 orang</p>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="vehicle-card cursor-pointer">
+              <input type="radio" name="jenisKenderaan" value="KERETA SEDAN" class="hidden" checked>
+              <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+                <i class="fa-solid fa-car text-2xl text-green-600"></i>
+                <div><p class="text-sm font-bold text-gray-800">Kereta Sedan</p><p class="text-xs text-gray-500">1–4 org</p></div>
               </div>
-            </div>
-          </label>
-
-          <label class="vehicle-card cursor-pointer">
-            <input type="radio" name="jenisKenderaan" value="VAN" class="hidden">
-            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
-              <i class="fa-solid fa-truck-medical text-2xl text-orange-500"></i>
-              <div>
-                <p class="text-sm font-bold text-gray-800">Van</p>
-                <p class="text-xs text-gray-500">7 – 12 orang</p>
+            </label>
+            <label class="vehicle-card cursor-pointer">
+              <input type="radio" name="jenisKenderaan" value="MPV" class="hidden">
+              <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+                <i class="fa-solid fa-van-shuttle text-2xl text-blue-600"></i>
+                <div><p class="text-sm font-bold text-gray-800">MPV / 4x4</p><p class="text-xs text-gray-500">4–6 org</p></div>
               </div>
-            </div>
-          </label>
-
-          <label class="vehicle-card cursor-pointer">
-            <input type="radio" name="jenisKenderaan" value="BAS" class="hidden">
-            <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
-              <i class="fa-solid fa-bus text-2xl text-purple-600"></i>
-              <div>
-                <p class="text-sm font-bold text-gray-800">Bas</p>
-                <p class="text-xs text-gray-500">> 10 orang</p>
+            </label>
+            <label class="vehicle-card cursor-pointer">
+              <input type="radio" name="jenisKenderaan" value="VAN" class="hidden">
+              <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+                <i class="fa-solid fa-truck-medical text-2xl text-orange-500"></i>
+                <div><p class="text-sm font-bold text-gray-800">Van</p><p class="text-xs text-gray-500">7–12 org</p></div>
               </div>
-            </div>
-          </label>
+            </label>
+            <label class="vehicle-card cursor-pointer">
+              <input type="radio" name="jenisKenderaan" value="BAS" class="hidden">
+              <div class="border-2 border-gray-100 rounded-xl p-3 transition flex items-center gap-3">
+                <i class="fa-solid fa-bus text-2xl text-purple-600"></i>
+                <div><p class="text-sm font-bold text-gray-800">Bas</p><p class="text-xs text-gray-500">>10 org</p></div>
+              </div>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <!-- Kad 3: Maklumat Pemohon -->
-      <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100">
-        <h2 class="text-sm font-bold text-gray-800 uppercase tracking-wide mb-4 flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full grab-green inline-block"></span> Maklumat Pemohon
-        </h2>
-
-        <div class="space-y-3">
+        <!-- Kad Maklumat Pemohon -->
+        <div class="bg-white rounded-2xl shadow-sm p-5 border border-gray-100 space-y-3">
+          <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full grab-green"></span> Maklumat Pemohon
+          </h3>
           <div>
-            <label class="block text-xs font-semibold text-gray-500 mb-1">NAMA PENUH PEMOHON</label>
-            <input type="text" id="nama" required placeholder="Nama penuh seperti dalam IC"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">NAMA PENUH PEMOHON</label>
+            <input type="text" id="nama" required placeholder="Nama penuh" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">JAWATAN & GRED</label>
-              <input type="text" id="jawatan" required placeholder="Contoh: PPP U5"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">JAWATAN & GRED</label>
+              <input type="text" id="jawatan" required placeholder="Contoh: PPP U5" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">JABATAN / UNIT</label>
-              <input type="text" id="jabatan" required placeholder="Contoh: Patologi"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">JABATAN / UNIT</label>
+              <input type="text" id="jabatan" required placeholder="Contoh: Patologi" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">NO. TEL / WHATSAPP</label>
-              <input type="tel" id="telefon" required placeholder="0123456789"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">NO. TEL / WHATSAPP</label>
+              <input type="tel" id="telefon" required placeholder="0123456789" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-500 mb-1">ALAMAT EMEL</label>
-              <input type="email" id="email" required placeholder="nama@moh.gov.my"
-                class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-800 focus:border-green-500 outline-none">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">ALAMAT EMEL</label>
+              <input type="email" id="email" required placeholder="nama@moh.gov.my" class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:border-green-500 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full grab-green hover:bg-green-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-green-200 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane"></i> Hantar Permohonan Kenderaan
+        </button>
+      </form>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- PAPARAN 2: SEMAK STATUS (GAYA GRAB)   -->
+    <!-- ===================================== -->
+    <section id="view-semak" class="hidden max-w-2xl mx-auto">
+      <div class="mb-5">
+        <h2 class="text-xl md:text-2xl font-bold text-gray-800">Semakan Status Tempahan</h2>
+        <p class="text-sm text-gray-500">Masukkan Nombor Siri tempahan untuk menyemak pemandu dan kenderaan anda.</p>
+      </div>
+
+      <!-- Bar Carian No Siri -->
+      <form id="trackForm" class="bg-white rounded-2xl shadow-sm p-4 border border-gray-100 flex gap-2 mb-6">
+        <div class="flex-1 flex items-center bg-gray-50 border border-gray-200 rounded-xl px-3">
+          <i class="fa-solid fa-ticket text-green-600 mr-2.5"></i>
+          <input type="text" id="inputSiri" required placeholder="Contoh: SIRI-0001/01/27"
+            class="w-full bg-transparent py-2.5 text-sm font-bold uppercase text-gray-800 outline-none">
+        </div>
+        <button type="submit" id="trackBtn" class="grab-green hover:bg-green-700 text-white font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-2 text-sm">
+          <i class="fa-solid fa-search"></i> Semak
+        </button>
+      </form>
+
+      <!-- Keputusan Semakan -->
+      <div id="trackResult" class="hidden space-y-4">
+        <!-- Kad Status & Pemandu Gaya Grab -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div id="statusBanner" class="px-5 py-3 flex items-center justify-between text-white font-bold text-sm">
+            <span id="statusText"><i class="fa-solid fa-clock mr-1.5"></i> MENUNGGU PENGESAHAN PEMANDU</span>
+            <span id="resSiri" class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs">SIRI-0001/01/27</span>
+          </div>
+
+          <div class="p-5">
+            <!-- Bahagian Pemandu -->
+            <div id="driverAssignedBox" class="hidden flex items-center justify-between bg-green-50 border border-green-100 rounded-xl p-4 mb-5">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-full grab-green text-white flex items-center justify-center text-xl shadow-sm">
+                  <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-green-700 font-semibold uppercase">Pemandu Bertugas</p>
+                  <p id="resPemandu" class="text-base font-bold text-gray-800">-</p>
+                  <span id="resPlat" class="inline-block mt-1 bg-gray-900 text-white text-xs font-mono font-bold px-2.5 py-0.5 rounded tracking-wider">-</span>
+                </div>
+              </div>
+              <a id="btnWhatsappDriver" href="#" target="_blank" class="hidden bg-green-600 hover:bg-green-700 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i class="fa-brands fa-whatsapp text-base"></i> Hubungi
+              </a>
+            </div>
+
+            <!-- Jika Pemandu Belum Ditetapkan -->
+            <div id="driverPendingBox" class="hidden bg-amber-50 border border-amber-100 rounded-xl p-4 mb-5 flex items-center gap-3">
+              <i class="fa-solid fa-hourglass-half text-amber-500 text-2xl"></i>
+              <div>
+                <p class="text-sm font-bold text-amber-800">Permohonan Sedang Diproses</p>
+                <p class="text-xs text-amber-700">Unit Kenderaan belum menetapkan pemandu dan nombor plat kenderaan. Sila semak semula sebentar lagi.</p>
+              </div>
+            </div>
+
+            <!-- Maklumat Laluan & Pemohon -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm border-t border-gray-100 pt-4">
+              <div>
+                <p class="text-xs text-gray-400 font-semibold">DESTINASI</p>
+                <p id="resDestinasi" class="font-bold text-gray-800 mt-0.5">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 font-semibold">TUJUAN</p>
+                <p id="resTujuan" class="font-medium text-gray-700 mt-0.5">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 font-semibold">PERGI</p>
+                <p id="resPergi" class="font-semibold text-gray-800 mt-0.5">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 font-semibold">BALIK</p>
+                <p id="resBalik" class="font-semibold text-gray-800 mt-0.5">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 font-semibold">PEMOHON</p>
+                <p id="resPemohon" class="font-medium text-gray-700 mt-0.5">-</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 font-semibold">KENDERAAN DIMOHON</p>
+                <p id="resJenis" class="font-medium text-gray-700 mt-0.5">-</p>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Butang Hantar -->
-      <button type="submit" id="submitBtn"
-        class="w-full grab-green hover:bg-green-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-green-200 transition flex items-center justify-center gap-2 text-base">
-        <i class="fa-solid fa-paper-plane"></i> Hantar Permohonan Kenderaan
-      </button>
+      <!-- Mesej Tidak Dijumpai -->
+      <div id="trackError" class="hidden bg-red-50 border border-red-100 text-red-700 rounded-2xl p-5 text-center text-sm font-medium">
+        <i class="fa-solid fa-circle-exclamation text-2xl mb-2 block"></i>
+        <span id="trackErrorMsg">Nombor Siri tidak dijumpai.</span>
+      </div>
+    </section>
 
-    </form>
   </main>
 
-  <!-- Modal Resit Berjaya -->
+  <!-- MENU BAWAH (TELEFON BIMBIT SAHAJA) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around py-2.5 z-30 shadow-lg">
+    <button onclick="switchTab('tempah')" id="mob-tempah" class="mobile-nav-active flex flex-col items-center text-xs text-gray-500">
+      <i class="fa-solid fa-plus-circle text-lg mb-0.5"></i> Tempah
+    </button>
+    <button onclick="switchTab('semak')" id="mob-semak" class="flex flex-col items-center text-xs text-gray-500">
+      <i class="fa-solid fa-magnifying-glass-location text-lg mb-0.5"></i> Semak Status
+    </button>
+  </nav>
+
+  <!-- MODAL RESIT BERJAYA -->
   <div id="successModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
       <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
         <i class="fa-solid fa-check"></i>
       </div>
       <h3 class="text-xl font-bold text-gray-800">Tempahan Diterima!</h3>
-      <p class="text-sm text-gray-500 mt-1">Permohonan anda telah direkodkan dalam jadual rasmi Hospital Kemaman.</p>
-      
-      <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-4 my-5">
+      <p class="text-xs text-gray-500 mt-1">Simpan Nombor Siri ini untuk menyemak pemandu anda.</p>
+      <div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-4 my-4">
         <p class="text-xs text-gray-500 uppercase font-semibold">Nombor Siri Tempahan</p>
-        <p id="resitSiri" class="text-2xl font-extrabold text-green-600 tracking-wider mt-1">SIRI-0001/01/27</p>
+        <p id="resitSiri" class="text-2xl font-extrabold text-green-600 tracking-wider mt-1">-</p>
       </div>
-
-      <button onclick="tutupModal()" class="w-full grab-green text-white font-bold py-3 rounded-xl hover:bg-green-700 transition">
-        Buat Tempahan Baharu
-      </button>
+      <div class="flex gap-2">
+        <button onclick="semakTerusDariResit()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 rounded-xl text-sm transition">
+          Semak Status
+        </button>
+        <button onclick="tutupModal()" class="flex-1 grab-green hover:bg-green-700 text-white font-bold py-3 rounded-xl text-sm transition">
+          Selesai
+        </button>
+      </div>
     </div>
   </div>
 
   <script>
-    // === TUKAR URL INI DENGAN WEB APP URL GOOGLE APPS SCRIPT ANDA ===
-    const SCRIPT_URL = "https://script.google.com/a/macros/moh.gov.my/s/AKfycbzDUIl5sM3rcLyTrEX0NZ8-ZTA3UFEGUfWLWTYvUjq2UY6Kto7F-iT7RfsHzWxLkygQQw/exec";
+    // === MASUKKAN WEB APP URL GOOGLE APPS SCRIPT ANDA DI SINI ===
+    const SCRIPT_URL = "https://script.google.com/a/macros/moh.gov.my/s/AKfycbwFE6ZPgyBC87qD7r-vpbTgtzIpfi8xeFnJcB0EuBY3NiTb1ZeINeweFVjJ4-FzEci6yw/exec";
+    let lastCreatedSiri = "";
+
+    function switchTab(tab) {
+      document.getElementById('view-tempah').classList.toggle('hidden', tab !== 'tempah');
+      document.getElementById('view-semak').classList.toggle('hidden', tab !== 'semak');
+
+      document.getElementById('side-tempah').classList.toggle('nav-active', tab === 'tempah');
+      document.getElementById('side-semak').classList.toggle('nav-active', tab === 'semak');
+
+      document.getElementById('mob-tempah').classList.toggle('mobile-nav-active', tab === 'tempah');
+      document.getElementById('mob-semak').classList.toggle('mobile-nav-active', tab === 'semak');
+    }
 
     function pilihTujuan(btn, teks) {
       document.querySelectorAll('.tujuan-chip').forEach(el => el.classList.remove('chip-active'));
@@ -243,19 +356,18 @@
       document.getElementById('tujuan').value = teks;
     }
 
-    // Auto-samakan Tarikh Balik apabila Tarikh Pergi dipilih
     document.getElementById('tarikhPergi').addEventListener('change', function() {
       const balik = document.getElementById('tarikhBalik');
       if (!balik.value) balik.value = this.value;
     });
 
+    // HANTAR TEMPAHAN BARU
     document.getElementById('bookingForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
-      const originalText = btn.innerHTML;
-
+      const ori = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghantar Permohonan...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menghantar...';
 
       const payload = {
         nama: document.getElementById('nama').value.trim(),
@@ -274,13 +386,10 @@
       };
 
       try {
-        const response = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json();
-
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const result = await res.json();
         if (result.status === "success") {
+          lastCreatedSiri = result.noSiri;
           document.getElementById('resitSiri').textContent = result.noSiri;
           document.getElementById('successModal').classList.remove('hidden');
           document.getElementById('successModal').classList.add('flex');
@@ -290,10 +399,10 @@
           alert("Ralat: " + result.message);
         }
       } catch (err) {
-        alert("Gagal menyambung ke pelayan Google Sheet. Sila semak URL Web App anda.");
+        alert("Gagal menyambung ke Google Sheet. Semak URL Web App anda.");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.innerHTML = ori;
       }
     });
 
@@ -301,6 +410,80 @@
       document.getElementById('successModal').classList.add('hidden');
       document.getElementById('successModal').classList.remove('flex');
     }
+
+    function semakTerusDariResit() {
+      tutupModal();
+      switchTab('semak');
+      document.getElementById('inputSiri').value = lastCreatedSiri;
+      document.getElementById('trackForm').dispatchEvent(new Event('submit'));
+    }
+
+    // SEMAK STATUS TEMPAHAN
+    document.getElementById('trackForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const siri = document.getElementById('inputSiri').value.trim().toUpperCase();
+      const btn = document.getElementById('trackBtn');
+      const ori = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+      document.getElementById('trackResult').classList.add('hidden');
+      document.getElementById('trackError').classList.add('hidden');
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?siri=" + encodeURIComponent(siri));
+        const result = await res.json();
+
+        if (result.status === "found") {
+          const d = result.data;
+          document.getElementById('resSiri').textContent = d.noSiri;
+          document.getElementById('resDestinasi').textContent = d.destinasi;
+          document.getElementById('resTujuan').textContent = d.tujuan;
+          document.getElementById('resPergi').textContent = d.tarikhPergi + " • " + d.masaPergi;
+          document.getElementById('resBalik').textContent = d.tarikhBalik + " • " + d.masaBalik;
+          document.getElementById('resPemohon').textContent = d.nama + " (" + d.jabatan + ")";
+          document.getElementById('resJenis').textContent = d.jenisKenderaan + " (" + d.penumpang + " penumpang)";
+
+          const banner = document.getElementById('statusBanner');
+          const statusText = document.getElementById('statusText');
+
+          if (d.statusPengesahan === "DISAHKAN") {
+            banner.className = "px-5 py-3 flex items-center justify-between text-white font-bold text-sm grab-green";
+            statusText.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> PEMANDU TELAH DITETAPKAN';
+            document.getElementById('driverAssignedBox').classList.remove('hidden');
+            document.getElementById('driverPendingBox').classList.add('hidden');
+            document.getElementById('resPemandu').textContent = d.namaPemandu || "Pemandu Bertugas";
+            document.getElementById('resPlat').textContent = d.noKenderaan || "TIADA NO. PLAT";
+
+            const waBtn = document.getElementById('btnWhatsappDriver');
+            if (d.telPemandu) {
+              let cleanPhone = d.telPemandu.replace(/\D/g, '');
+              if (cleanPhone.startsWith('0')) cleanPhone = '6' + cleanPhone;
+              waBtn.href = "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent("Salam, saya " + d.nama + " berkenaan tempahan kenderaan " + d.noSiri);
+              waBtn.classList.remove('hidden');
+            } else {
+              waBtn.classList.add('hidden');
+            }
+          } else {
+            banner.className = "px-5 py-3 flex items-center justify-between text-white font-bold text-sm bg-amber-500";
+            statusText.innerHTML = '<i class="fa-solid fa-clock mr-1.5"></i> MENUNGGU PENGESAHAN';
+            document.getElementById('driverAssignedBox').classList.add('hidden');
+            document.getElementById('driverPendingBox').classList.remove('hidden');
+          }
+
+          document.getElementById('trackResult').classList.remove('hidden');
+        } else {
+          document.getElementById('trackErrorMsg').textContent = result.message || "Nombor Siri tidak dijumpai.";
+          document.getElementById('trackError').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('trackErrorMsg').textContent = "Ralat sambungan ke pelayan Google Sheet.";
+        document.getElementById('trackError').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = ori;
+      }
+    });
   </script>
 </body>
 </html>
